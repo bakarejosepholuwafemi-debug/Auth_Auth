@@ -1,0 +1,34 @@
+{% extends 'Academy/base.html' %}
+
+{% block title %}Staff Panel — EduAcademy{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+
+  <div class="dashboard-header">
+    <div class="dashboard-greeting">
+      <h1>🔧 Staff Panel</h1>
+      <p>Restricted area — authorized personnel only.</p>
+    </div>
+    <span class="badge badge-success">
+      <span>●</span> Staff Access
+    </span>
+  </div>
+
+  <div class="quick-actions">
+    <div class="section-title">🛡️ Staff Controls</div>
+    <p style="color: var(--clr-muted); font-size: 0.9rem; margin-bottom: 1.25rem;">
+      Only users with the <strong style="color: var(--clr-accent);">auth.view_user</strong> permission can access this page.
+    </p>
+    <div class="actions-row">
+      <a href="{% url 'dashboard' %}" class="btn btn-outline" id="back-dashboard-btn">
+        ← &nbsp;Back to Dashboard
+      </a>
+      <a href="{% url 'logout' %}" class="btn btn-danger" id="staff-logout-btn">
+        ⏻ &nbsp;Logout
+      </a>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'Academy/base.html' %}
+
+{% block title %}Register — EduAcademy{% endblock %}
+{% block nav_register %}active{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card">
+
+    <div class="auth-header">
+      <div class="auth-logo">🎓</div>
+      <h1 class="auth-title">Create Account</h1>
+      <p class="auth-subtitle">Join EduAcademy and start learning today</p>
+    </div>
+
+    <form method="post" class="auth-form" id="register-form">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn btn-primary" id="register-btn">
+        ✦ &nbsp;Create Account
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      Already have an account?
+      <a href="{% url 'login' %}">Sign in here</a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

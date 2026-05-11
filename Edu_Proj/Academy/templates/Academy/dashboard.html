@@ -1,0 +1,397 @@
+{% extends 'Academy/base.html' %}
+{% block title %}Dashboard — EduAcademy{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+
+  <!-- Header -->
+  <div class="dashboard-header">
+    <div class="dashboard-greeting">
+      <h1>👋 Hello, {{ user.username }}!</h1>
+      <p>Welcome back to your EduAcademy dashboard.</p>
+    </div>
+    <span class="badge badge-success"><span>●</span> Active Session</span>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card" style="animation-delay:0.05s;">
+      <div class="stat-icon blue">📚</div>
+      <div class="stat-value">12</div>
+      <div class="stat-label">Enrolled Courses</div>
+    </div>
+    <div class="stat-card" style="animation-delay:0.10s;">
+      <div class="stat-icon purple">🏆</div>
+      <div class="stat-value">4</div>
+      <div class="stat-label">Certifications</div>
+    </div>
+    <div class="stat-card" style="animation-delay:0.15s;">
+      <div class="stat-icon green">✅</div>
+      <div class="stat-value">89%</div>
+      <div class="stat-label">Completion Rate</div>
+    </div>
+    <div class="stat-card" style="animation-delay:0.20s;">
+      <div class="stat-icon orange">⏱️</div>
+      <div class="stat-value">34h</div>
+      <div class="stat-label">Learning Hours</div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="quick-actions" style="margin-bottom:2rem;">
+    <div class="section-title">⚡ Quick Actions</div>
+    <div class="actions-row">
+      <form method="post" action="{% url 'logout' %}" style="margin:0;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger" id="logout-btn">⏻ &nbsp;Logout</button>
+      </form>
+      {% if user.is_staff or user.is_superuser %}
+      <a href="{% url 'admin_panel' %}" class="btn btn-admin" id="admin-panel-btn">🛡️ &nbsp;Admin Panel</a>
+      {% endif %}
+      {% if user.is_staff %}
+      <a href="{% url 'worker' %}" class="btn btn-outline" id="worker-btn">🔧 &nbsp;Staff Panel</a>
+      {% endif %}
+      <a href="/admin/" class="btn btn-outline" id="admin-btn">⚙️ &nbsp;Django Admin</a>
+    </div>
+  </div>
+
+
+  <!-- Courses Section -->
+  <div class="quick-actions">
+    <div class="section-title">📖 My Courses <span style="color:var(--clr-muted);font-weight:400;font-size:0.85rem;margin-left:0.5rem;">Click a completed course to view certificate</span></div>
+    <div class="courses-grid">
+
+      <div class="course-card completed" onclick="showCert('Python Fundamentals','Web Development','2025-03-15')">
+        <div class="course-badge cert-badge">🏆 Certified</div>
+        <div class="course-icon">🐍</div>
+        <div class="course-title">Python Fundamentals</div>
+        <div class="course-meta">Web Development · 12 lessons</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+        <div class="course-footer"><span class="status-done">✓ Completed</span><span>100%</span></div>
+      </div>
+
+      <div class="course-card completed" onclick="showCert('Django Web Framework','Backend Development','2025-05-20')">
+        <div class="course-badge cert-badge">🏆 Certified</div>
+        <div class="course-icon">🌐</div>
+        <div class="course-title">Django Web Framework</div>
+        <div class="course-meta">Backend Development · 18 lessons</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+        <div class="course-footer"><span class="status-done">✓ Completed</span><span>100%</span></div>
+      </div>
+
+      <div class="course-card completed" onclick="showCert('Database Design with SQL','Data Engineering','2025-07-10')">
+        <div class="course-badge cert-badge">🏆 Certified</div>
+        <div class="course-icon">🗄️</div>
+        <div class="course-title">Database Design with SQL</div>
+        <div class="course-meta">Data Engineering · 14 lessons</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+        <div class="course-footer"><span class="status-done">✓ Completed</span><span>100%</span></div>
+      </div>
+
+      <div class="course-card completed" onclick="showCert('HTML & CSS Mastery','Frontend Development','2025-09-05')">
+        <div class="course-badge cert-badge">🏆 Certified</div>
+        <div class="course-icon">🎨</div>
+        <div class="course-title">HTML & CSS Mastery</div>
+        <div class="course-meta">Frontend Development · 10 lessons</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+        <div class="course-footer"><span class="status-done">✓ Completed</span><span>100%</span></div>
+      </div>
+
+      <div class="course-card in-progress">
+        <div class="course-icon">⚛️</div>
+        <div class="course-title">React & Modern JavaScript</div>
+        <div class="course-meta">Frontend Development · 20 lessons</div>
+        <div class="progress-bar"><div class="progress-fill prog-blue" style="width:78%"></div></div>
+        <div class="course-footer"><span class="status-prog">⏳ In Progress</span><span>78%</span></div>
+      </div>
+
+      <div class="course-card in-progress">
+        <div class="course-icon">🔒</div>
+        <div class="course-title">Cybersecurity Essentials</div>
+        <div class="course-meta">Security · 16 lessons</div>
+        <div class="progress-bar"><div class="progress-fill prog-blue" style="width:60%"></div></div>
+        <div class="course-footer"><span class="status-prog">⏳ In Progress</span><span>60%</span></div>
+      </div>
+
+      <div class="course-card in-progress">
+        <div class="course-icon">🤖</div>
+        <div class="course-title">Machine Learning Basics</div>
+        <div class="course-meta">Artificial Intelligence · 22 lessons</div>
+        <div class="progress-bar"><div class="progress-fill prog-blue" style="width:45%"></div></div>
+        <div class="course-footer"><span class="status-prog">⏳ In Progress</span><span>45%</span></div>
+      </div>
+
+      <div class="course-card in-progress">
+        <div class="course-icon">☁️</div>
+        <div class="course-title">Cloud Computing with AWS</div>
+        <div class="course-meta">DevOps · 18 lessons</div>
+        <div class="progress-bar"><div class="progress-fill prog-blue" style="width:30%"></div></div>
+        <div class="course-footer"><span class="status-prog">⏳ In Progress</span><span>30%</span></div>
+      </div>
+
+      <div class="course-card in-progress">
+        <div class="course-icon">📱</div>
+        <div class="course-title">Mobile App Development</div>
+        <div class="course-meta">Mobile · 15 lessons</div>
+        <div class="progress-bar"><div class="progress-fill prog-blue" style="width:55%"></div></div>
+        <div class="course-footer"><span class="status-prog">⏳ In Progress</span><span>55%</span></div>
+      </div>
+
+      <div class="course-card in-progress">
+        <div class="course-icon">🐳</div>
+        <div class="course-title">Docker & Containers</div>
+        <div class="course-meta">DevOps · 12 lessons</div>
+        <div class="progress-bar"><div class="progress-fill prog-blue" style="width:20%"></div></div>
+        <div class="course-footer"><span class="status-prog">⏳ In Progress</span><span>20%</span></div>
+      </div>
+
+      <div class="course-card in-progress">
+        <div class="course-icon">📊</div>
+        <div class="course-title">Data Analysis with Pandas</div>
+        <div class="course-meta">Data Science · 14 lessons</div>
+        <div class="progress-bar"><div class="progress-fill prog-blue" style="width:40%"></div></div>
+        <div class="course-footer"><span class="status-prog">⏳ In Progress</span><span>40%</span></div>
+      </div>
+
+      <div class="course-card in-progress">
+        <div class="course-icon">🔗</div>
+        <div class="course-title">REST APIs & Microservices</div>
+        <div class="course-meta">Backend Development · 16 lessons</div>
+        <div class="progress-bar"><div class="progress-fill prog-blue" style="width:65%"></div></div>
+        <div class="course-footer"><span class="status-prog">⏳ In Progress</span><span>65%</span></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Certificate Modal -->
+<div id="cert-modal" class="modal-overlay" onclick="closeModal(event)">
+  <div class="cert-container">
+    <button class="modal-close" onclick="document.getElementById('cert-modal').classList.remove('active')">✕</button>
+    <div class="cert-top-bar"></div>
+    <div class="cert-body">
+      <div class="cert-logo">🎓</div>
+      <div class="cert-issuer">EduAcademy</div>
+      <p class="cert-presents">proudly presents this certificate of completion to</p>
+      <div class="cert-name" id="cert-username">{{ user.username }}</div>
+      <p class="cert-for">for successfully completing</p>
+      <div class="cert-course" id="cert-course-name">Course Name</div>
+      <div class="cert-category" id="cert-category">Category</div>
+      <div class="cert-divider"></div>
+      <div class="cert-footer-row">
+        <div class="cert-sig">
+          <div class="cert-sig-line"></div>
+          <div class="cert-sig-label">Course Director</div>
+        </div>
+        <div class="cert-seal">🏅</div>
+        <div class="cert-sig">
+          <div class="cert-sig-line"></div>
+          <div class="cert-sig-label" id="cert-date">Date Issued</div>
+        </div>
+      </div>
+      <div class="cert-id" id="cert-id">Certificate ID: EDU-2025-0000</div>
+    </div>
+    <div class="cert-bottom-bar"></div>
+  </div>
+</div>
+
+<style>
+/* ── Courses Grid ── */
+.courses-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.1rem;
+}
+
+.course-card {
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.25rem;
+  position: relative;
+  transition: all 0.25s ease;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+
+.course-card.completed {
+  cursor: pointer;
+  border-color: #6ee7b7;
+  background: #f0fdf9;
+}
+
+.course-card.completed:hover {
+  border-color: #059669;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(5,150,105,0.15);
+}
+
+.course-card.in-progress:hover {
+  border-color: #93c5fd;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(37,99,235,0.10);
+}
+
+.course-badge {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 99px;
+  letter-spacing: 0.03em;
+}
+
+.cert-badge {
+  background: rgba(52,211,153,0.15);
+  color: #34d399;
+  border: 1px solid rgba(52,211,153,0.3);
+}
+
+.course-icon { font-size: 2rem; margin-bottom: 0.75rem; }
+.course-title { font-size: 0.92rem; font-weight: 600; color: var(--clr-text); margin-bottom: 0.3rem; line-height: 1.35; }
+.course-meta { font-size: 0.75rem; color: var(--clr-muted); margin-bottom: 0.9rem; }
+
+.progress-bar {
+  height: 6px;
+  background: #e2e8f0;
+  border-radius: 99px;
+  overflow: hidden;
+  margin-bottom: 0.75rem;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #34d399, #059669);
+  transition: width 1s ease;
+}
+
+.prog-blue { background: linear-gradient(90deg, #4f8ef7, #a78bfa); }
+
+.course-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.75rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.status-done { color: #059669; font-weight: 600; }
+.status-prog { color: #2563eb; font-weight: 600; }
+
+/* ── Certificate Modal ── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(6px);
+  z-index: 999;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.modal-overlay.active { display: flex; }
+
+.cert-container {
+  background: #1e293b;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 580px;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.4);
+  animation: slideUp 0.35s ease;
+  overflow: hidden;
+  position: relative;
+}
+
+.modal-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: rgba(255,255,255,0.1);
+  border: none;
+  color: var(--clr-muted);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 0.8rem;
+  z-index: 10;
+  transition: all 0.2s;
+}
+.modal-close:hover { background: rgba(255,255,255,0.2); color: white; }
+
+.cert-top-bar {
+  height: 8px;
+  background: linear-gradient(90deg, #4f8ef7, #a78bfa, #34d399);
+}
+
+.cert-bottom-bar {
+  height: 8px;
+  background: linear-gradient(90deg, #34d399, #a78bfa, #4f8ef7);
+}
+
+.cert-body {
+  padding: 2.5rem 3rem;
+  text-align: center;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 0%, rgba(79,142,247,0.08) 0%, transparent 70%);
+}
+
+.cert-logo { font-size: 3rem; margin-bottom: 0.5rem; }
+.cert-issuer { font-size: 1.5rem; font-weight: 800; color: #4f8ef7; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 1.25rem; }
+.cert-presents { font-size: 0.82rem; color: var(--clr-muted); margin-bottom: 0.5rem; }
+.cert-name { font-size: 1.9rem; font-weight: 700; color: var(--clr-text); margin-bottom: 0.75rem; font-style: italic; }
+.cert-for { font-size: 0.82rem; color: var(--clr-muted); margin-bottom: 0.4rem; }
+.cert-course { font-size: 1.2rem; font-weight: 700; color: #34d399; margin-bottom: 0.3rem; }
+.cert-category { font-size: 0.78rem; color: var(--clr-muted); margin-bottom: 1.5rem; }
+
+.cert-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+  margin-bottom: 1.5rem;
+}
+
+.cert-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.cert-sig { flex: 1; }
+.cert-sig-line { height: 1px; background: rgba(255,255,255,0.2); margin-bottom: 0.4rem; }
+.cert-sig-label { font-size: 0.7rem; color: var(--clr-muted); }
+.cert-seal { font-size: 2.5rem; flex-shrink: 0; padding: 0 1.5rem; }
+.cert-id { font-size: 0.65rem; color: rgba(255,255,255,0.2); letter-spacing: 0.08em; }
+</style>
+
+<script>
+function showCert(course, category, date) {
+  document.getElementById('cert-course-name').textContent = course;
+  document.getElementById('cert-category').textContent = category;
+  document.getElementById('cert-date').textContent = 'Issued: ' + date;
+  // Generate a fake cert ID
+  var id = 'EDU-' + date.replace(/-/g,'').substring(0,4) + '-' + Math.floor(Math.random()*9000+1000);
+  document.getElementById('cert-id').textContent = 'Certificate ID: ' + id;
+  document.getElementById('cert-modal').classList.add('active');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('cert-modal')) {
+    document.getElementById('cert-modal').classList.remove('active');
+  }
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') document.getElementById('cert-modal').classList.remove('active');
+});
+</script>
+{% endblock %}

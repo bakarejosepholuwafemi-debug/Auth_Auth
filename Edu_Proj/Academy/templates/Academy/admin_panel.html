@@ -1,0 +1,277 @@
+{% extends 'Academy/base.html' %}
+{% block title %}Admin Panel — EduAcademy{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+
+  <!-- Header -->
+  <div class="dashboard-header">
+    <div class="dashboard-greeting">
+      <h1>🛡️ Admin Panel</h1>
+      <p>Manage all registered accounts — restricted to staff & superusers only.</p>
+    </div>
+    <span class="badge badge-admin"><span>⬡</span> Admin Access</span>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="stats-grid" style="margin-bottom:2rem;">
+    <div class="stat-card">
+      <div class="stat-icon blue">👥</div>
+      <div class="stat-value">{{ total }}</div>
+      <div class="stat-label">Total Accounts</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon green">✅</div>
+      <div class="stat-value">{{ active }}</div>
+      <div class="stat-label">Active Users</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon purple">🔧</div>
+      <div class="stat-value">{{ staff }}</div>
+      <div class="stat-label">Staff Members</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon orange">👑</div>
+      <div class="stat-value">{{ superusers }}</div>
+      <div class="stat-label">Superusers</div>
+    </div>
+  </div>
+
+  <!-- Users Table -->
+  <div class="admin-card">
+    <div class="admin-card-header">
+      <div class="section-title" style="margin-bottom:0;">📋 Registered Accounts</div>
+      <div class="admin-search-wrap">
+        <input type="text" id="userSearch" placeholder="🔍  Search users..." class="admin-search" oninput="filterUsers()" />
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="users-table" id="usersTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Date Joined</th>
+            <th>Last Login</th>
+            <th>Status</th>
+            <th>Role</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr class="user-row">
+            <td class="row-num">{{ forloop.counter }}</td>
+            <td>
+              <div class="user-cell">
+                <div class="user-avatar" style="background: hsl({{ forloop.counter|add:40 }}0, 60%, 40%);">
+                  {{ u.username|slice:":1"|upper }}
+                </div>
+                <div>
+                  <div class="user-name">{{ u.username }}</div>
+                  {% if u.first_name or u.last_name %}
+                  <div class="user-realname">{{ u.first_name }} {{ u.last_name }}</div>
+                  {% endif %}
+                </div>
+              </div>
+            </td>
+            <td class="email-cell">{{ u.email|default:"—" }}</td>
+            <td class="date-cell">{{ u.date_joined|date:"M d, Y" }}</td>
+            <td class="date-cell">
+              {% if u.last_login %}{{ u.last_login|date:"M d, Y · H:i" }}{% else %}—{% endif %}
+            </td>
+            <td>
+              {% if u.is_active %}
+                <span class="pill pill-green">Active</span>
+              {% else %}
+                <span class="pill pill-red">Inactive</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if u.is_superuser %}
+                <span class="pill pill-gold">👑 Superuser</span>
+              {% elif u.is_staff %}
+                <span class="pill pill-purple">🔧 Staff</span>
+              {% else %}
+                <span class="pill pill-gray">User</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" style="text-align:center;color:var(--clr-muted);padding:2rem;">
+              No registered users found.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-footer">
+      Showing <strong id="visible-count">{{ total }}</strong> of <strong>{{ total }}</strong> accounts
+    </div>
+  </div>
+
+  <!-- Back Button -->
+  <div style="margin-top:1.5rem;">
+    <a href="{% url 'dashboard' %}" class="btn btn-outline" id="back-btn">← Back to Dashboard</a>
+  </div>
+
+</div>
+
+<style>
+.badge-admin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.85rem;
+  border-radius: 99px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: rgba(124,58,237,0.10);
+  color: #7c3aed;
+  border: 1px solid rgba(124,58,237,0.25);
+}
+
+.admin-card {
+  background: #fff;
+  border: 1px solid #dde3ec;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+}
+
+.admin-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--clr-border);
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.admin-search {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--clr-border);
+  border-radius: 8px;
+  color: var(--clr-text);
+  font-family: inherit;
+  font-size: 0.85rem;
+  padding: 0.5rem 1rem;
+  width: 220px;
+  outline: none;
+  transition: all 0.2s;
+}
+
+.admin-search:focus {
+  border-color: var(--clr-primary);
+  background: rgba(79,142,247,0.06);
+  box-shadow: 0 0 0 3px rgba(79,142,247,0.15);
+}
+
+.table-wrap { overflow-x: auto; }
+
+.users-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.users-table thead tr {
+  background: rgba(255,255,255,0.03);
+  border-bottom: 1px solid var(--clr-border);
+}
+
+.users-table th {
+  padding: 0.85rem 1.25rem;
+  text-align: left;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--clr-muted);
+  white-space: nowrap;
+}
+
+.users-table tbody tr {
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  transition: background 0.15s;
+}
+
+.users-table tbody tr:last-child { border-bottom: none; }
+.users-table tbody tr:hover { background: rgba(255,255,255,0.03); }
+
+.users-table td {
+  padding: 0.85rem 1.25rem;
+  color: var(--clr-text);
+  vertical-align: middle;
+}
+
+.row-num { color: var(--clr-muted); font-size: 0.78rem; }
+
+.user-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.user-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.user-name { font-weight: 600; font-size: 0.88rem; }
+.user-realname { font-size: 0.74rem; color: var(--clr-muted); }
+.email-cell { color: var(--clr-muted); font-size: 0.82rem; }
+.date-cell { color: var(--clr-muted); font-size: 0.8rem; white-space: nowrap; }
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border-radius: 99px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pill-green  { background: rgba(52,211,153,0.12); color: #34d399; border: 1px solid rgba(52,211,153,0.25); }
+.pill-red    { background: rgba(248,113,113,0.12); color: #f87171; border: 1px solid rgba(248,113,113,0.25); }
+.pill-gold   { background: rgba(251,191,36,0.12);  color: #fbbf24; border: 1px solid rgba(251,191,36,0.25); }
+.pill-purple { background: rgba(167,139,250,0.12); color: #a78bfa; border: 1px solid rgba(167,139,250,0.25); }
+.pill-gray   { background: rgba(255,255,255,0.05); color: var(--clr-muted); border: 1px solid var(--clr-border); }
+
+.table-footer {
+  padding: 1rem 1.5rem;
+  font-size: 0.78rem;
+  color: var(--clr-muted);
+  border-top: 1px solid var(--clr-border);
+  background: rgba(255,255,255,0.02);
+}
+</style>
+
+<script>
+function filterUsers() {
+  const q = document.getElementById('userSearch').value.toLowerCase();
+  const rows = document.querySelectorAll('.user-row');
+  let visible = 0;
+  rows.forEach(row => {
+    const match = row.textContent.toLowerCase().includes(q);
+    row.style.display = match ? '' : 'none';
+    if (match) visible++;
+  });
+  document.getElementById('visible-count').textContent = visible;
+}
+</script>
+{% endblock %}

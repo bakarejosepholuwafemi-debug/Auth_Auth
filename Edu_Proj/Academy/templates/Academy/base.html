@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}EduAcademy{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & Tokens ──────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --clr-bg:        #f0f4f8;
+      --clr-surface:   #ffffff;
+      --clr-card:      #ffffff;
+      --clr-border:    #dde3ec;
+      --clr-primary:   #2563eb;
+      --clr-primary-h: #1d4ed8;
+      --clr-accent:    #7c3aed;
+      --clr-success:   #059669;
+      --clr-danger:    #dc2626;
+      --clr-text:      #0f172a;
+      --clr-muted:     #64748b;
+      --radius:        14px;
+      --shadow:        0 4px 20px rgba(0,0,0,0.08);
+      --transition:    all 0.25s ease;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--clr-bg);
+      color: var(--clr-text);
+      min-height: 100vh;
+    }
+
+    /* ── Background Mesh ──────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 15% 0%, rgba(37,99,235,0.07) 0%, transparent 55%),
+        radial-gradient(ellipse 60% 50% at 85% 90%, rgba(124,58,237,0.06) 0%, transparent 55%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Layout Wrapper ──────────────────────────────────── */
+    .page-wrapper {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Navbar ──────────────────────────────────────────── */
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 2rem;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--clr-border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+
+    .navbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      text-decoration: none;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--clr-text);
+    }
+
+    .navbar-brand .brand-icon {
+      width: 34px; height: 34px;
+      background: linear-gradient(135deg, var(--clr-primary), var(--clr-accent));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+
+    .navbar-links { display: flex; gap: 0.5rem; align-items: center; }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--clr-muted);
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 0.45rem 1rem;
+      border-radius: 8px;
+      transition: var(--transition);
+    }
+
+    .nav-link:hover { color: var(--clr-text); background: rgba(37,99,235,0.07); }
+    .nav-link.active { color: var(--clr-primary); background: rgba(37,99,235,0.10); }
+
+    /* ── Auth Page Center Layout ──────────────────────────── */
+    .auth-page {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 1rem;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--clr-card);
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius);
+      padding: 2.5rem 2.5rem;
+      box-shadow: 0 8px 40px rgba(37,99,235,0.10), 0 2px 8px rgba(0,0,0,0.06);
+      animation: slideUp 0.4s ease;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .auth-header { text-align: center; margin-bottom: 2rem; }
+
+    .auth-logo {
+      width: 60px; height: 60px;
+      background: linear-gradient(135deg, var(--clr-primary), var(--clr-accent));
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem;
+      margin: 0 auto 1.25rem;
+      box-shadow: 0 0 30px rgba(79,142,247,0.35);
+    }
+
+    .auth-title {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--clr-text);
+      margin-bottom: 0.35rem;
+    }
+
+    .auth-subtitle { font-size: 0.875rem; color: var(--clr-muted); }
+
+    /* ── Form Styling ─────────────────────────────────────── */
+    .form-group { margin-bottom: 1.2rem; }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--clr-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.45rem;
+    }
+
+    .form-group input,
+    .auth-form p input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: #f8fafc;
+      border: 1.5px solid var(--clr-border);
+      border-radius: 10px;
+      color: var(--clr-text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      transition: var(--transition);
+      outline: none;
+    }
+
+    .form-group input:focus,
+    .auth-form p input:focus {
+      border-color: var(--clr-primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+    }
+
+    .form-group input::placeholder { color: #94a3b8; }
+
+    /* Django auto-rendered form paragraphs */
+    .auth-form p {
+      margin-bottom: 1.2rem;
+    }
+
+    .auth-form p label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--clr-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.45rem;
+    }
+
+    /* Password help text — muted, NOT red */
+    .auth-form ul:not(.errorlist) {
+      margin: 0.4rem 0 0 1.1rem;
+      font-size: 0.78rem;
+      color: var(--clr-muted);
+      list-style: disc;
+    }
+
+    /* Error messages */
+    .errorlist {
+      list-style: none;
+      padding: 0;
+      margin: 0.4rem 0 0;
+    }
+
+    .errorlist li {
+      font-size: 0.78rem;
+      color: var(--clr-danger);
+      padding: 0.25rem 0;
+    }
+
+    /* ── Buttons ──────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.8rem 1.5rem;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: var(--transition);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--clr-primary), #3a7bd5);
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(79,142,247,0.35);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--clr-primary-h), #4f8ef7);
+      box-shadow: 0 6px 24px rgba(79,142,247,0.5);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(248,113,113,0.3);
+    }
+
+    .btn-danger:hover {
+      background: linear-gradient(135deg, #f87171, #ef4444);
+      box-shadow: 0 6px 24px rgba(248,113,113,0.45);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--clr-border);
+      color: var(--clr-muted);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--clr-primary);
+      color: var(--clr-primary);
+      background: rgba(79,142,247,0.06);
+    }
+
+    .btn-admin {
+      background: linear-gradient(135deg, #7c3aed, #a78bfa);
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(167,139,250,0.3);
+    }
+
+    .btn-admin:hover {
+      background: linear-gradient(135deg, #8b5cf6, #c4b5fd);
+      box-shadow: 0 6px 24px rgba(167,139,250,0.45);
+      transform: translateY(-1px);
+    }
+
+    /* ── Auth Footer Link ─────────────────────────────────── */
+    .auth-footer {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--clr-muted);
+    }
+
+    .auth-footer a {
+      color: var(--clr-primary);
+      text-decoration: none;
+      font-weight: 500;
+      transition: var(--transition);
+    }
+
+    .auth-footer a:hover { color: var(--clr-primary-h); text-decoration: underline; }
+
+    /* ── Divider ──────────────────────────────────────────── */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 1.5rem 0;
+      color: var(--clr-muted);
+      font-size: 0.8rem;
+    }
+
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--clr-border);
+    }
+
+    /* ── Dashboard Layout ─────────────────────────────────── */
+    .dashboard-page {
+      flex: 1;
+      padding: 2.5rem 2rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .dashboard-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .dashboard-greeting h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--clr-text);
+    }
+
+    .dashboard-greeting p { color: var(--clr-muted); font-size: 0.9rem; margin-top: 0.25rem; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.3rem 0.85rem;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-success {
+      background: rgba(52,211,153,0.12);
+      color: var(--clr-success);
+      border: 1px solid rgba(52,211,153,0.25);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .stat-card {
+      background: var(--clr-card);
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      transition: var(--transition);
+      animation: slideUp 0.4s ease both;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-card:hover {
+      border-color: rgba(37,99,235,0.3);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(37,99,235,0.12);
+    }
+
+    .stat-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+      margin-bottom: 1rem;
+    }
+
+    .stat-icon.blue  { background: rgba(79,142,247,0.15); }
+    .stat-icon.purple { background: rgba(167,139,250,0.15); }
+    .stat-icon.green  { background: rgba(52,211,153,0.15); }
+    .stat-icon.orange { background: rgba(251,146,60,0.15); }
+
+    .stat-value { font-size: 1.75rem; font-weight: 700; color: var(--clr-text); }
+    .stat-label { font-size: 0.8rem; color: var(--clr-muted); margin-top: 0.25rem; }
+
+    .quick-actions {
+      background: var(--clr-card);
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      box-shadow: var(--shadow);
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--clr-text);
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .actions-row { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+    /* ── Messages ─────────────────────────────────────────── */
+    .messages-container { padding: 0 2rem; padding-top: 1rem; }
+
+    .message {
+      padding: 0.85rem 1.25rem;
+      border-radius: 10px;
+      margin-bottom: 0.75rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      animation: slideUp 0.3s ease;
+    }
+
+    .message.success { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+    .message.error   { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .message.info    { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+
+    /* ── Footer ──────────────────────────────────────────── */
+    .footer {
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.78rem;
+      color: var(--clr-muted);
+      border-top: 1px solid var(--clr-border);
+      margin-top: auto;
+      background: #fff;
+    }
+
+    /* ── Responsive ───────────────────────────────────────── */
+    @media (max-width: 600px) {
+      .auth-card { padding: 2rem 1.5rem; }
+      .navbar { padding: 1rem; }
+      .dashboard-page { padding: 1.5rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="page-wrapper">
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="{% url 'dashboard' %}" class="navbar-brand">
+      <div class="brand-icon">🎓</div>
+      EduAcademy
+    </a>
+    <div class="navbar-links">
+      {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}" class="nav-link {% block nav_dashboard %}{% endblock %}">Dashboard</a>
+        <!-- POST form required: Django 5+ LogoutView only accepts POST -->
+        <form method="post" action="{% url 'logout' %}" style="margin:0;">
+          {% csrf_token %}
+          <button type="submit" class="nav-link" style="background:none;border:none;cursor:pointer;font-family:inherit;">Logout</button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}" class="nav-link {% block nav_login %}{% endblock %}">Login</a>
+        <a href="{% url 'register' %}" class="nav-link {% block nav_register %}{% endblock %}">Register</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <!-- Flash messages -->
+  {% if messages %}
+  <div class="messages-container">
+    {% for message in messages %}
+      <div class="message {{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Page Content -->
+  {% block content %}{% endblock %}
+
+  <footer class="footer">
+    &copy; 2025 EduAcademy — All rights reserved.
+  </footer>
+</div>
+</body>
+</html>
